@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode, type ElementType } from 'react';
 import { toast } from 'sonner';
-import { Plus, CalendarDays, ListChecks, Target, Flame, BarChart3, Check, Circle, Clock3, Sparkles } from 'lucide-react';
+import { Plus, CalendarDays, ListChecks, Target, Flame, BarChart3, Check, Sparkles, BookOpen, Droplet, Dumbbell, Moon, Brain, ListTodo } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Timer, GraduationCap, Layers, Swords, ShieldCheck } from 'lucide-react';
@@ -21,7 +21,6 @@ import { AiCoachPanel } from '@/components/planner/premium/ai-coach-panel';
 import { AiSmartPlanner } from '@/components/planner/premium/ai-smart-planner';
 import { GoalsTab } from '@/components/planner/premium/goals-tab';
 import { HabitsTab } from '@/components/planner/premium/habits-tab';
-import { DeadlineCommandCard } from '@/components/planner/premium/deadline-command-card';
 import { useTasksSync } from '@/hooks/use-tasks';
 import { usePlannerPlansSync } from '@/hooks/use-planner-plans';
 import { useLifeGoalsSync } from '@/hooks/use-lifegoals';
