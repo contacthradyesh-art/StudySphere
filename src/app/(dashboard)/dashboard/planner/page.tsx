@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode, type ElementType } from 'react';
 import { toast } from 'sonner';
-import { Plus, CalendarDays, ListChecks, Target, Flame, BarChart3, Check, Circle, Clock3, BookOpen, ListTodo, Sparkles, Droplet, Dumbbell, Moon, Brain } from 'lucide-react';
+import { Plus, CalendarDays, ListChecks, Target, Flame, BarChart3, Check, Circle, Clock3, Sparkles } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Timer, GraduationCap, Layers, Swords, ShieldCheck } from 'lucide-react';
