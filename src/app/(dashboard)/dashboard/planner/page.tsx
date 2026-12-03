@@ -2,10 +2,9 @@
 
 import { useEffect, useMemo, useState, type ReactNode, type ElementType } from 'react';
 import { toast } from 'sonner';
-import { Plus, CalendarDays, ListChecks, Target, Flame, BarChart3, Check, Sparkles, BookOpen, Droplet, Dumbbell, Moon, Brain, ListTodo } from 'lucide-react';
+import { Plus, CalendarDays, ListChecks, Target, Flame, BarChart3, Check, Sparkles, BookOpen, Droplet, Dumbbell, Moon, Brain, ListTodo, Timer, GraduationCap, Layers, Swords, ShieldCheck } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Timer, GraduationCap, Layers, Swords, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { GlassCard } from '@/components/shared/glass-card';
 import { TaskItem } from '@/components/planner/task-item';
@@ -122,9 +121,6 @@ function LiveGoalReferenceCard({ data }: { data: LifeGoalProgress }) {
   </div>;
 }
 
-function GoalReferenceCard({ title, value, sub, progress, icon, orange = false }: { title: string; value: string; sub: string; progress: number; icon: ReactNode; orange?: boolean }) {
-  return <div className="rounded-xl bg-white px-3 py-3 shadow-[0_4px_12px_rgba(0,0,0,0.06)] dark:bg-card"><div className="flex items-center gap-3"><span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-xl", orange ? "bg-orange-100 text-orange-500" : "bg-violet-100 text-violet-600")}>{icon}</span><div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-2"><p className="truncate text-[15px] font-black">{title}</p><span className={cn("shrink-0 text-xl font-black", orange ? "text-slate-900 dark:text-foreground" : "text-violet-700")}>{value}</span></div><div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-200"><div className={cn("h-full rounded-full", orange ? "bg-orange-400" : "bg-gradient-to-r from-violet-600 to-fuchsia-500")} style={{ width: `${progress}%` }} /></div><p className="mt-1 text-[11px] text-slate-500">{sub}</p></div></div></div>;
-}
 function LiveHabitReferenceCard({ data, onToggle }: { data: HabitProgress; onToggle: () => void }) {
   const { habit, streak, completedToday, last30Days } = data;
   const Icon = habitIcon(habit.icon);
@@ -142,25 +138,6 @@ function LiveHabitReferenceCard({ data, onToggle }: { data: HabitProgress; onTog
 function habitIcon(name: string): ElementType {
   const icons: Record<string, ElementType> = { BookOpen, Droplet, Dumbbell, Moon, Brain, Sparkles, Flame, ListTodo };
   return icons[name] || Sparkles;
-}
-
-function HabitReferenceCard({ tone, icon, title, sub, checked }: { tone: 'orange' | 'blue' | 'green'; icon: ReactNode; title: string; sub: string; checked: boolean[] }) {
-  const bg = tone === 'orange' ? 'bg-orange-200' : tone === 'blue' ? 'bg-blue-200' : 'bg-green-200';
-  return <div className={cn("rounded-xl px-2 py-2.5 text-center", bg)}><div className="mx-auto grid w-fit place-items-center">{icon}</div><p className="mt-1 text-sm font-black">{title}</p><p className="text-[11px] text-slate-700">{sub}</p><div className="mt-2 grid grid-cols-7 gap-0.5">{checked.map((yes, i) => <span key={i} className="grid place-items-center"><span className={cn("grid h-4 w-4 place-items-center rounded-full", yes ? "bg-[#8B5CF6] text-white" : "border-2 border-slate-300 bg-white/70")}>{yes && <Check className="h-2.5 w-2.5" />}</span></span>)}</div><div className="mt-0.5 grid grid-cols-7 text-[8px] text-slate-700"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div></div>;
-}
-function OverdueTasks({ tasks, onMoveToToday, onMarkDone }: { tasks: Task[]; onMoveToToday: (task: Task) => Promise<void>; onMarkDone: (task: Task) => void }) {
-  if (tasks.length === 0) return null;
-  return <GlassCard className="border-amber-400/20 bg-amber-400/[0.035]">
-    <div className="flex items-start justify-between gap-3">
-      <div><p className="text-sm font-bold text-amber-200">Overdue / बकाया</p><p className="mt-1 text-xs text-muted-foreground">Move unfinished tasks to today or mark them done / अधूरे काम आज पर लाएं या पूरा करें।</p></div>
-      <span className="rounded-full bg-amber-400/10 px-2 py-1 text-[11px] text-amber-200">{tasks.length}</span>
-    </div>
-    <div className="mt-3 space-y-2">{tasks.map((task) => <div key={task.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-background/40 p-3">
-      <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{task.title}</p><p className="text-[11px] text-muted-foreground">{task.dueDate} · {task.priority}</p></div>
-      <Button size="sm" variant="outline" onClick={() => void onMoveToToday(task)}>Move to today / आज करें</Button>
-      <Button size="sm" variant="gradient" onClick={() => onMarkDone(task)}>Mark done / पूरा करें</Button>
-    </div>)}</div>
-  </GlassCard>;
 }
 
 function TasksWorkspace({ tasks, tasksToday, grouped, loading, weeklySlots, weeklyLoading, onToggle, onEdit, onDelete }: { tasks: Task[]; tasksToday: Task[]; grouped: { pending: Task[]; done: Task[] }; loading: boolean; weeklySlots: WeeklySlot[]; weeklyLoading: boolean; onToggle: (task: Task) => void; onEdit: (task: Task) => void; onDelete: (task: Task) => void; }) {
