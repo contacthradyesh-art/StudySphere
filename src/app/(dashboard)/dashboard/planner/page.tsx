@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useState, type ReactNode, type ElementType } from 'react';
 import { toast } from 'sonner';
-import { Plus, CalendarDays, ListChecks, Target, Flame, BarChart3, Check, Circle, Clock3, BookOpen, ListTodo, Sparkles, Droplet, Dumbbell, Moon, Brain } from 'lucide-react';
+import { Plus, CalendarDays, ListChecks, Target, Flame, BarChart3, Check, Sparkles, BookOpen, Droplet, Dumbbell, Moon, Brain, ListTodo, Timer, GraduationCap, Layers, Swords, ShieldCheck } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { GlassCard } from '@/components/shared/glass-card';
 import { TaskItem } from '@/components/planner/task-item';
@@ -11,6 +12,7 @@ import { TaskDialog } from '@/components/planner/task-dialog';
 import { WeeklyGrid } from '@/components/planner/weekly-grid';
 import { MonthlyView } from '@/components/planner/monthly-view';
 import { DayCommandCenter } from '@/components/planner/premium/day-command-center';
+import { RecallQueue } from '@/components/planner/premium/recall-queue';
 import { FocusAnalytics } from '@/components/planner/premium/focus-analytics';
 import { StudyHeatmap } from '@/components/planner/premium/study-heatmap';
 import { SubjectProgress } from '@/components/planner/premium/subject-progress';
@@ -18,7 +20,6 @@ import { AiCoachPanel } from '@/components/planner/premium/ai-coach-panel';
 import { AiSmartPlanner } from '@/components/planner/premium/ai-smart-planner';
 import { GoalsTab } from '@/components/planner/premium/goals-tab';
 import { HabitsTab } from '@/components/planner/premium/habits-tab';
-import { DeadlineCommandCard } from '@/components/planner/premium/deadline-command-card';
 import { useTasksSync } from '@/hooks/use-tasks';
 import { usePlannerPlansSync } from '@/hooks/use-planner-plans';
 import { useLifeGoalsSync } from '@/hooks/use-lifegoals';
@@ -74,15 +75,15 @@ export default function PlannerPage() {
   useEffect(() => { if (requestedTab && TABS.some((item) => item.id === requestedTab)) setTab(requestedTab); }, [requestedTab]);
   const tabIcons: Record<Tab, ElementType> = { today: CalendarDays, tasks: ListChecks, goals: Target, habits: Flame, insights: BarChart3, coach: Sparkles };
   return <div className="min-h-full animate-fade-in bg-[#F8F7FF] text-slate-950 dark:bg-background dark:text-foreground">
-    <div className="mx-auto max-w-[430px] space-y-4 px-4 pb-8 pt-3 sm:px-5">
+    <div className="mx-auto max-w-6xl space-y-5 px-4 pb-8 pt-4 sm:px-6 lg:px-8">
       <header className="flex items-start justify-between gap-3">
-        <div className="min-w-0"><h1 className="text-[30px] font-black leading-none tracking-[-0.04em] text-[#2D1B69] dark:text-foreground">Life Planner</h1><p className="mt-2 text-[13px] leading-5 text-slate-500 dark:text-muted-foreground">One command center for your day • tasks, goals, habits and progress</p></div>
+        <div className="min-w-0"><h1 className="text-3xl font-black leading-none tracking-[-0.04em] text-[#2D1B69] dark:text-foreground sm:text-4xl">Professor Study Planner</h1><p className="mt-2 text-sm leading-5 text-slate-500 dark:text-muted-foreground">Mission control for tasks, goals, habits, recall and focus.</p></div>
         <Button variant="gradient" className="h-11 shrink-0 rounded-2xl px-4 text-sm font-bold shadow-lg shadow-primary/20" onClick={() => { setEditing(null); setDialogOpen(true); }}><Plus className="h-4 w-4" /> Plan task</Button>
       </header>
-      <nav className="rounded-2xl border border-slate-200 bg-white p-1.5 shadow-[0_4px_12px_rgba(0,0,0,0.06)] dark:border-border dark:bg-card"><div className="grid grid-cols-5">
+      <nav className="rounded-2xl border border-slate-200 bg-white p-1.5 shadow-[0_4px_12px_rgba(0,0,0,0.06)] dark:border-border dark:bg-card"><div className="grid grid-cols-3 gap-1 sm:grid-cols-6">
         {TABS.filter((item) => item.id !== 'coach').map((item) => { const Icon = tabIcons[item.id]; return <button key={item.id} type="button" onClick={() => setTab(item.id)} className={cn("relative flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-2 text-[12px] font-bold", tab === item.id ? "text-[#2D1B69] dark:text-foreground" : "text-slate-500 dark:text-muted-foreground")}><Icon className="h-5 w-5" /><span>{item.label}</span>{tab === item.id && <span className="absolute bottom-0 left-2 right-2 h-1 rounded-full bg-[#8B5CF6]" />}</button>; })}
       </div></nav>
-      {tab === 'today' && <PlannerReferenceToday tasks={tasksToday} onToggle={handleToggle} habits={habitInsights.habitProgress} goals={goalInsights.goalProgress.filter((g) => g.goal.status === 'active')} onToggleHabit={(habitId, completed) => { if (user) void toggleHabitLog(user.uid, habitId, todayIso, completed); }} />}
+      {tab === 'today' && <div className="space-y-4"><div className="relative overflow-hidden rounded-[26px] border border-primary/20 bg-gradient-to-br from-[#17112c] via-[#21113a] to-[#351326] p-5 text-white shadow-xl shadow-primary/10 sm:p-6"><div className="pointer-events-none absolute -right-12 -top-14 h-48 w-48 rounded-full bg-primary/20 blur-3xl"/><div className="relative"><div className="flex flex-wrap items-center justify-between gap-3"><span className="inline-flex items-center gap-2 rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[.2em] text-amber-200"><Swords className="h-3.5 w-3.5"/> Professor · Mission Control</span><span className="text-xs text-white/55">{new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'})}</span></div><h2 className="mt-4 max-w-xl text-2xl font-black tracking-tight sm:text-3xl">Plan banao. Mission complete karo. Level up.</h2><p className="mt-2 max-w-xl text-sm leading-6 text-white/65">Your study command center — real tasks, goals, habits and focus sessions in one place.</p><div className="mt-5 grid grid-cols-3 gap-2"><MissionStat label="TODAY'S TASKS" value={`${tasksToday.filter(t=>t.completed).length}/${tasksToday.length}`}/><MissionStat label="FOCUS TODAY" value={`${Math.floor(insights.dashboardStats.dailySeconds/3600)}h ${Math.floor((insights.dashboardStats.dailySeconds%3600)/60)}m`}/><MissionStat label="STREAK" value={`${insights.dashboardStats.streakDays} days`}/></div></div></div><div className="grid grid-cols-2 gap-2 sm:grid-cols-4"><MissionLink href="/dashboard/pomodoro" icon={<Timer className="h-5 w-5"/>} title="Start Focus" desc="Pomodoro session"/><MissionLink href="/dashboard/mock-tests" icon={<GraduationCap className="h-5 w-5"/>} title="Mock Test" desc="Exam rehearsal"/><MissionLink href="/dashboard/flashcards" icon={<Layers className="h-5 w-5"/>} title="Recall Deck" desc="Active revision"/><MissionLink href="/dashboard/focus" icon={<ShieldCheck className="h-5 w-5"/>} title="Focus Shield" desc="Block distractions"/></div><RecallQueue/><DayCommandCenter tasks={tasks} onToggle={handleToggle} onEdit={(task)=>{setEditing(task);setDialogOpen(true);}} onNewTask={()=>{setEditing(null);setDialogOpen(true);}}/><PlannerReferenceToday habits={habitInsights.habitProgress} goals={goalInsights.goalProgress.filter((g) => g.goal.status === 'active')} onToggleHabit={(habitId, completed) => { if (user) void toggleHabitLog(user.uid, habitId, todayIso, completed); }} /></div>}
       {tab === 'tasks' && <TasksWorkspace tasks={tasks} tasksToday={tasksToday} grouped={grouped} loading={loading} weeklySlots={weeklySlots} weeklyLoading={weeklyLoading} onToggle={handleToggle} onEdit={(task) => { setEditing(task); setDialogOpen(true); }} onDelete={handleDelete} />}
       {tab === 'goals' && <GoalsTab />}{tab === 'habits' && <HabitsTab />}
       {tab === 'insights' && <div className="space-y-5"><section className="grid gap-5 lg:grid-cols-2"><FocusAnalytics data={focusAnalytics} /><StudyHeatmap days={heatmapDays} /></section><SubjectProgress subjects={subjectStats} /></div>}
@@ -92,38 +93,19 @@ export default function PlannerPage() {
   </div>;
 }
 
-function PlannerReferenceToday({ tasks, onToggle, habits, goals, onToggleHabit }: { tasks: Task[]; onToggle: (task: Task) => void; habits: HabitProgress[]; goals: LifeGoalProgress[]; onToggleHabit: (habitId: string, completed: boolean) => void }) {
-  const fallback = [
-    { title: 'Complete UPSSSC PET mock', priority: 'High', time: '9:00 AM', tone: 'high' },
-    { title: 'Review PYQ set', priority: 'Medium', time: '11:30 AM', tone: 'medium' },
-    { title: 'Practice Reasoning Section', priority: 'Low', time: '2:00 PM', tone: 'low' },
-  ];
-  const rows = tasks.length
-    ? tasks.slice().sort((x, y) => (x.startTime ?? '99:99').localeCompare(y.startTime ?? '99:99')).slice(0, 3).map((task) => ({
-        task, title: task.title, priority: task.priority || 'Medium', time: task.startTime ? formatPlannerTime(task.startTime) : '', tone: (task.priority || 'Medium').toLowerCase()
-      }))
-    : fallback.map((item) => ({ ...item, task: null as Task | null }));
+function MissionStat({label,value}:{label:string;value:string}) { return <div className="rounded-2xl border border-white/10 bg-black/20 p-3"><p className="text-[9px] font-bold tracking-[.13em] text-white/45">{label}</p><p className="mt-1 text-lg font-black text-amber-200 sm:text-xl">{value}</p></div>; }
+function MissionLink({href,icon,title,desc}:{href:string;icon:ReactNode;title:string;desc:string}) { return <Link href={href} className="group rounded-2xl border border-border bg-card p-3 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5"><span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">{icon}</span><p className="mt-3 text-sm font-bold">{title}</p><p className="mt-0.5 text-[10px] text-muted-foreground">{desc}</p></Link>; }
+
+function PlannerReferenceToday({ habits, goals, onToggleHabit }: { habits: HabitProgress[]; goals: LifeGoalProgress[]; onToggleHabit: (habitId: string, completed: boolean) => void }) {
   return <div className="space-y-4">
-    <section><div className="mb-2 flex items-end justify-between"><h2 className="text-[22px] font-black">Tasks</h2><span className="text-sm font-bold text-[#5B21B6]">See all</span></div>
-      <div className="space-y-2.5">{rows.map((item, i) => {
-        const tone = item.tone === 'high' ? 'bg-red-100 text-red-600' : item.tone === 'low' ? 'bg-blue-100 text-blue-700' : 'bg-orange-100 text-orange-600';
-        return <div key={item.task?.id ?? i} className="flex items-center gap-3 rounded-xl bg-white px-3.5 py-3 shadow-[0_4px_12px_rgba(0,0,0,0.06)] dark:bg-card">
-          <button type="button" onClick={() => item.task && onToggle(item.task)}>{item.task?.completed ? <span className="grid h-7 w-7 place-items-center rounded-full bg-[#8B5CF6] text-white"><Check className="h-4 w-4" /></span> : <Circle className="h-7 w-7 text-slate-300" />}</button>
-          <div className="min-w-0 flex-1"><p className="truncate text-[15px] font-bold">{item.title}</p></div>
-          <div className="flex shrink-0 flex-col items-end gap-1"><span className={cn("rounded-md px-2 py-1 text-[11px] font-bold", tone)}>{item.priority}</span><span className="flex items-center gap-1 text-[11px] text-slate-500"><Clock3 className="h-3 w-3" />{item.time}</span></div>
-        </div>;
-      })}</div>
-    </section>
     <section><div className="flex items-center justify-between"><div><h2 className="text-[22px] font-black">Goals</h2><p className="text-[13px] text-slate-500">Your deadline, under control • live goals</p></div><span className="text-[11px] font-semibold text-muted-foreground">{goals.length} active</span></div><div className="mt-2 space-y-2.5">
       {goals.length === 0 ? <div className="rounded-xl bg-white px-4 py-5 text-center shadow-[0_4px_12px_rgba(0,0,0,0.06)] dark:bg-card"><p className="text-sm font-semibold">No goals yet</p><p className="mt-1 text-[11px] text-muted-foreground">Goals tab se goal add karo — yahan real-time dikhega.</p></div> : goals.map((item) => <LiveGoalReferenceCard key={item.goal.id} data={item} />)}
     </div></section>
     <section><div className="flex items-center justify-between"><h2 className="text-[22px] font-black">Habits <Sparkles className="inline h-5 w-5" /></h2><span className="text-[11px] font-semibold text-muted-foreground">{habits.length} active</span></div><div className="mt-2 rounded-2xl bg-white p-3 shadow-[0_4px_12px_rgba(0,0,0,0.06)] dark:bg-card"><div className="grid grid-cols-3 gap-2">
       {habits.length === 0 ? <div className="col-span-3 py-6 text-center"><p className="text-sm font-semibold">No habits yet</p><p className="mt-1 text-[11px] text-muted-foreground">Habits tab se habit add karo — yahan real-time dikhegi.</p></div> : habits.map((item) => <LiveHabitReferenceCard key={item.habit.id} data={item} onToggle={() => onToggleHabit(item.habit.id, !item.completedToday)} />)}
     </div></div></section>
-    <section className="flex items-center justify-between rounded-2xl bg-white px-5 py-4 shadow-[0_4px_12px_rgba(0,0,0,0.06)] dark:bg-card"><div><h2 className="text-[19px] font-black">Your Day Command Center</h2><p className="mt-1 text-sm text-slate-500">Stats • Focus today</p></div><div className="text-center"><div className="grid h-16 w-16 place-items-center rounded-full border-[5px] border-slate-200 text-xl font-black">0%</div><p className="mt-1 text-[11px] text-slate-500">Overall progress</p></div></section>
   </div>;
 }
-function formatPlannerTime(value: string) { const [h, m] = value.split(':').map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`; }
 function LiveGoalReferenceCard({ data }: { data: LifeGoalProgress }) {
   const { goal, progress, completedMilestones, totalMilestones } = data;
   const deadlineText = goal.deadline ? `Deadline • ${goal.deadline}` : 'No deadline';
@@ -139,9 +121,6 @@ function LiveGoalReferenceCard({ data }: { data: LifeGoalProgress }) {
   </div>;
 }
 
-function GoalReferenceCard({ title, value, sub, progress, icon, orange = false }: { title: string; value: string; sub: string; progress: number; icon: ReactNode; orange?: boolean }) {
-  return <div className="rounded-xl bg-white px-3 py-3 shadow-[0_4px_12px_rgba(0,0,0,0.06)] dark:bg-card"><div className="flex items-center gap-3"><span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-xl", orange ? "bg-orange-100 text-orange-500" : "bg-violet-100 text-violet-600")}>{icon}</span><div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-2"><p className="truncate text-[15px] font-black">{title}</p><span className={cn("shrink-0 text-xl font-black", orange ? "text-slate-900 dark:text-foreground" : "text-violet-700")}>{value}</span></div><div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-200"><div className={cn("h-full rounded-full", orange ? "bg-orange-400" : "bg-gradient-to-r from-violet-600 to-fuchsia-500")} style={{ width: `${progress}%` }} /></div><p className="mt-1 text-[11px] text-slate-500">{sub}</p></div></div></div>;
-}
 function LiveHabitReferenceCard({ data, onToggle }: { data: HabitProgress; onToggle: () => void }) {
   const { habit, streak, completedToday, last30Days } = data;
   const Icon = habitIcon(habit.icon);
@@ -159,25 +138,6 @@ function LiveHabitReferenceCard({ data, onToggle }: { data: HabitProgress; onTog
 function habitIcon(name: string): ElementType {
   const icons: Record<string, ElementType> = { BookOpen, Droplet, Dumbbell, Moon, Brain, Sparkles, Flame, ListTodo };
   return icons[name] || Sparkles;
-}
-
-function HabitReferenceCard({ tone, icon, title, sub, checked }: { tone: 'orange' | 'blue' | 'green'; icon: ReactNode; title: string; sub: string; checked: boolean[] }) {
-  const bg = tone === 'orange' ? 'bg-orange-200' : tone === 'blue' ? 'bg-blue-200' : 'bg-green-200';
-  return <div className={cn("rounded-xl px-2 py-2.5 text-center", bg)}><div className="mx-auto grid w-fit place-items-center">{icon}</div><p className="mt-1 text-sm font-black">{title}</p><p className="text-[11px] text-slate-700">{sub}</p><div className="mt-2 grid grid-cols-7 gap-0.5">{checked.map((yes, i) => <span key={i} className="grid place-items-center"><span className={cn("grid h-4 w-4 place-items-center rounded-full", yes ? "bg-[#8B5CF6] text-white" : "border-2 border-slate-300 bg-white/70")}>{yes && <Check className="h-2.5 w-2.5" />}</span></span>)}</div><div className="mt-0.5 grid grid-cols-7 text-[8px] text-slate-700"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div></div>;
-}
-function OverdueTasks({ tasks, onMoveToToday, onMarkDone }: { tasks: Task[]; onMoveToToday: (task: Task) => Promise<void>; onMarkDone: (task: Task) => void }) {
-  if (tasks.length === 0) return null;
-  return <GlassCard className="border-amber-400/20 bg-amber-400/[0.035]">
-    <div className="flex items-start justify-between gap-3">
-      <div><p className="text-sm font-bold text-amber-200">Overdue / बकाया</p><p className="mt-1 text-xs text-muted-foreground">Move unfinished tasks to today or mark them done / अधूरे काम आज पर लाएं या पूरा करें।</p></div>
-      <span className="rounded-full bg-amber-400/10 px-2 py-1 text-[11px] text-amber-200">{tasks.length}</span>
-    </div>
-    <div className="mt-3 space-y-2">{tasks.map((task) => <div key={task.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-background/40 p-3">
-      <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{task.title}</p><p className="text-[11px] text-muted-foreground">{task.dueDate} · {task.priority}</p></div>
-      <Button size="sm" variant="outline" onClick={() => void onMoveToToday(task)}>Move to today / आज करें</Button>
-      <Button size="sm" variant="gradient" onClick={() => onMarkDone(task)}>Mark done / पूरा करें</Button>
-    </div>)}</div>
-  </GlassCard>;
 }
 
 function TasksWorkspace({ tasks, tasksToday, grouped, loading, weeklySlots, weeklyLoading, onToggle, onEdit, onDelete }: { tasks: Task[]; tasksToday: Task[]; grouped: { pending: Task[]; done: Task[] }; loading: boolean; weeklySlots: WeeklySlot[]; weeklyLoading: boolean; onToggle: (task: Task) => void; onEdit: (task: Task) => void; onDelete: (task: Task) => void; }) {

@@ -10,10 +10,18 @@ import type { Flashcard } from '@/lib/firestore/flashcard-schema';
  */
 export type Grade = 2 | 3 | 4 | 5;
 
+function localDateKey(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 function isoInDays(days: number): string {
   const d = new Date();
+  d.setHours(12, 0, 0, 0);
   d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
+  return localDateKey(d);
 }
 
 export interface Sm2State {
@@ -46,5 +54,5 @@ export function scheduleCard(card: Pick<Flashcard, 'ease' | 'interval' | 'repeti
 
 /** Default scheduling state for a freshly created card (due today). */
 export function initialState(): Sm2State {
-  return { ease: 2.5, interval: 0, repetitions: 0, dueDate: new Date().toISOString().slice(0, 10) };
+  return { ease: 2.5, interval: 0, repetitions: 0, dueDate: localDateKey(new Date()) };
 }

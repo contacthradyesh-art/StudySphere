@@ -1,6 +1,6 @@
 import {
   addDoc, collection, deleteDoc, doc, increment, onSnapshot, orderBy,
-  query, serverTimestamp, updateDoc, where
+  query, serverTimestamp, updateDoc, where, limit
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase/client';
 import { COLLECTIONS } from '@/lib/firestore/schema';
@@ -22,6 +22,12 @@ export function subscribeDecks(uid: string, cb: (decks: Deck[]) => void) {
 export function subscribeCards(uid: string, deckId: string, cb: (cards: Flashcard[]) => void) {
   const q = query(cardsCol(uid), where('deckId', '==', deckId));
   return onSnapshot(q, (snap) => cb(snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Flashcard)));
+}
+
+/** Live queue of cards due today or earlier, shared by Planner and Flashcards. */
+export function subscribeDueCards(uid: string, today: string, cb: (cards: Flashcard[]) => void, onError?: (error: Error) => void) {
+  const q = query(cardsCol(uid), where('dueDate', '<=', today), orderBy('dueDate', 'asc'), limit(30));
+  return onSnapshot(q, (snap) => cb(snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Flashcard)), (error) => onError?.(error));
 }
 
 export async function createDeck(uid: string, data: NewDeck): Promise<string> {
